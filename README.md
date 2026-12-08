@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OmniTech
 
-## Getting Started
+OmniTech is a responsive landing page for a digital product studio. It uses Next.js App Router, TypeScript, Tailwind CSS, Three.js, Motion, and self-hosted Google Fonts.
 
-First, run the development server:
+## Requirements
+
+- Node.js 22 or newer
+- npm
+
+## Run locally
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the site.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run each check locally before opening a pull request:
 
-## Learn More
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+`typecheck` runs the TypeScript compiler without emitting files. `lint` runs ESLint. `build` creates the optimized Next.js production build.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## GitHub Actions
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The workflow at `.github/workflows/ci-cd.yml` runs on pushes, pull requests to `main`, and manual dispatch. The checks job installs the locked dependencies with `npm ci`, then runs the TypeScript check, lint, and production build.
 
-## Deploy on Vercel
+Production deployment is optional and targets Vercel. It runs only after the checks pass on a push to `main` and after the repository variable `ENABLE_VERCEL_DEPLOY` is set to `true`. Add these repository or environment secrets in GitHub to enable the deployment job:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_PROJECT_ID`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The deployment job runs `vercel pull`, `vercel build --prod`, and `vercel deploy --prebuilt --prod`. Configure the project and its production environment variables in Vercel first. If Vercel Git integration already deploys this repository, leave `ENABLE_VERCEL_DEPLOY` unset to avoid duplicate production deployments.
+
+## Configure the site
+
+Edit `src/config/site.ts` to update product links, contact details, social links, services, industries, the solution points, process steps, and testimonials. Add only confirmed testimonials.
+
+The contact form sends through the Brevo transactional email API. Copy `.env.example` to `.env.local` and set `BREVO_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL` for local email delivery. Add the same variables to the production environment in Vercel. The sender address must be verified in Brevo. Keep API keys in environment variables and never add them to browser code.
+
+## Project structure
+
+- `app/` contains the App Router entry points, metadata, global styles, and contact route.
+- `src/components/sections/` contains the landing page sections.
+- `src/components/layout/` contains the navigation, footer, and smooth scrolling.
+- `src/components/forms/` contains the React Hook Form form, Zod validation UI, dropdown, confirmation dialog, and shared service selection.
+- `src/components/three/` contains the Three.js hero scene.
+- `src/components/ui/` contains reusable visual elements.
+- `src/config/site.ts` contains editable site content and links.
+- `src/lib/` contains shared validation and contact helpers.
+- `public/` contains brand assets and the favicon source.
